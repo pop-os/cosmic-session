@@ -147,7 +147,7 @@ dependencies = [
 [[package]]
 name = "cosmic-comp-ipc"
 version = "0.1.0"
-source = "git+https://github.com/pop-os/cosmic-comp#0681eaf68324d2afd8cac175d1e10a22b7d34cdf"
+source = "git+https://github.com/pop-os/cosmic-comp#553575b78514b6265ace556bc16eafb859604e4a"
 dependencies = [
  "futures-util",
  "rustix",
