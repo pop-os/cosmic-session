@@ -3,7 +3,6 @@
 set -e
 
 # From: https://people.debian.org/~mpitt/systemd.conf-2016-graphical-session.pdf
-
 if command -v systemctl >/dev/null; then
     # robustness: if the previous graphical session left some failed units,
     # reset them so that they don't break this startup
@@ -18,8 +17,7 @@ if command -v systemctl >/dev/null; then
     done
 fi
 
-# use the user's preferred shell to acquire environment variables
-# see: https://github.com/pop-os/cosmic-session/issues/23
+# Use the user's preferred shell to acquire environment variables
 if [ -n "${SHELL}" ]; then
     # --in-login-shell: our flag to indicate that we don't need to recurse any further
     if [ "${1}" != "--in-login-shell" ]; then
@@ -33,7 +31,6 @@ export XDG_SESSION_DESKTOP="${XDG_SESSION_DESKTOP:=COSMIC}"
 export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:=wayland}"
 export _JAVA_AWT_WM_NONREPARENTING=1
 export GDK_BACKEND=wayland,x11
-export MOZ_ENABLE_WAYLAND=1
 export QT_QPA_PLATFORM="wayland;xcb"
 export QT_AUTO_SCREEN_SCALE_FACTOR=1
 export QT_ENABLE_HIGHDPI_SCALING=1
@@ -55,9 +52,7 @@ if [ -z "$QT_QPA_PLATFORMTHEME" ]; then
     done
 fi
 
-# The following is directly from startxfce4, comments and all.
-# Set the XDG_RUNTIME_DIR if we can not get it in systems
-# without systemd.
+# Set the XDG_RUNTIME_DIR if we can not get it in systems without systemd.
 if [ -z "${XDG_RUNTIME_DIR}" ]; then
     if [ -d "/run/user" ]; then
         XDG_RUNTIME_DIR="/run/user/$(id -ru)"
@@ -73,6 +68,7 @@ if [ -z "${XDG_RUNTIME_DIR}" ]; then
     fi
 fi
 
+# Create the XDG_RUTNIME_DIR if it does not exist.
 if [ ! -e "${XDG_RUNTIME_DIR}" ]; then
     echo "XDG_RUNTIME_DIR is invalid or does not exist!"
     echo "Creating XDG_RUNTIME_DIR..."
@@ -85,7 +81,6 @@ fi
 # Start gnome keyring components if the daemon is active
 # -> check if $XDG_RUNTIME_DIR/keyring exists
 if [ -d "$XDG_RUNTIME_DIR/keyring" ]; then
-
     # Use PATH lookup instead of hardcoding /usr/bin
     if command -v gnome-keyring-daemon >/dev/null 2>&1; then
         eval "$(gnome-keyring-daemon --start --components=pkcs11,secrets,ssh > /dev/null 2>&1)"
@@ -105,13 +100,12 @@ if [ -d "$XDG_RUNTIME_DIR/keyring" ]; then
 fi
 
 if command -v systemctl >/dev/null; then
-    # Import some variables that we explicitly want to have available
-    # in the user session.
-    systemctl --user import-environment XDG_SESSION_TYPE XDG_CURRENT_DESKTOP DCONF_PROFILE ${SSH_AUTH_SOCK:+SSH_AUTH_SOCK}
+    # Explicitly require these variables to be imported into the user's systemd session
+    systemctl --user import-environment XDG_SESSION_TYPE XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP \
+        ${SSH_AUTH_SOCK:+SSH_AUTH_SOCK} DCONF_PROFILE GDK_BACKEND _JAVA_AWT_WM_NONREPARENTING \
+        ${QT_QPA_PLATFORMTHEME:+QT_QPA_PLATFORMTHEME} QT_ENABLE_HIGHDPI_SCALING QT_AUTO_SCREEN_SCALE_FACTOR
 
-    # For environment variables already imported into the user's
-    # session, if the value imported differs from the value in this
-    # environment, update it.
+    # Update variables that have already been imported into the user's systemd session.
     systemctl --user show-environment | while IFS= read -r env_var; do
         env_var_name="${env_var%%=*}"
         env_var_value="$(printenv "${env_var_name}" || true)"
