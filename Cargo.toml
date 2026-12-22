@@ -17,7 +17,7 @@ cosmic-comp-ipc = { git = "https://github.com/pop-os/cosmic-comp" }
 freedesktop-desktop-entry = { version = "0.8", optional = true }
 shell-words = { version = "1.1.1", optional = true }
 dirs = { version = "7", optional = true }
-launch-pad = { git = "https://github.com/pop-os/launch-pad" }
+launch-pad = "1.0.2"
 log-panics = { version = "2", features = ["with-backtrace"] }
 rustix = "1.1"
 scopeguard = "1"
