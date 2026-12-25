@@ -252,7 +252,7 @@ async fn start(
 				}),
 		)
 		.await
-		.expect("failed to start settings daemon");
+		.wrap_err("failed to start settings daemon")?;
 
 	// notifying the user service manager that we've reached the
 	// graphical-session.target, which should only happen after:
@@ -305,7 +305,7 @@ async fn start(
 				panel_env_vars.clone(),
 			))
 			.await
-			.expect("failed to start notifications daemon"),
+			.wrap_err("failed to start notifications daemon")?,
 	);
 	drop(guard);
 
@@ -324,7 +324,7 @@ async fn start(
 				daemon_env_vars,
 			))
 			.await
-			.expect("failed to start panel"),
+			.wrap_err("failed to start panel")?,
 	);
 	drop(guard);
 
