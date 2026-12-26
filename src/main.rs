@@ -394,6 +394,11 @@ async fn start(
 				continue;
 			}
 
+			if entry.hidden()
+			{
+				continue;
+			}
+
 			// skip if we have an OnlyShowIn entry that doesn't include COSMIC
 			if let Some(only_show_in) = entry.only_show_in()
 				&& !only_show_in.contains(&ENVIRONMENT_NAME)
