@@ -42,12 +42,12 @@ export DCONF_PROFILE=cosmic
 # Set the QT platform theme to CuteCosmic. Fallback to qt6ct if CuteCosmic is not installed.
 if [ -z "$QT_QPA_PLATFORMTHEME" ]; then
     export QT_QPA_PLATFORMTHEME=cosmic
-    for QT_PLUGIN_PATH in /usr/lib*/qt6/plugins /usr/lib/*/qt6/plugins; do
-        if [ -f "${QT_PLUGIN_PATH}/platformthemes/libcutecosmictheme.so" ]; then
+    for plugin_dir in /usr/lib*/qt6/plugins /usr/lib/*/qt6/plugins; do
+        if [ -f "${plugin_dir}/platformthemes/libcutecosmictheme.so" ]; then
             # CuteCosmic found, no need for a fallback.
             export QT_QPA_PLATFORMTHEME=cosmic
             break
-        elif [ -f "${QT_PLUGIN_PATH}/platformthemes/libqt6ct.so" ] || [ -f "${QT_PLUGIN_PATH}/platformthemes/libqt5ct.so" ]; then
+        elif [ -f "${plugin_dir}/platformthemes/libqt6ct.so" ] || [ -f "${plugin_dir}/platformthemes/libqt5ct.so" ]; then
             # Fallback to qt6ct, but keep looking for CuteCosmic.
             # Note that "qt5ct" is compatible with both qt5ct and qt6ct.
             export QT_QPA_PLATFORMTHEME=qt5ct
